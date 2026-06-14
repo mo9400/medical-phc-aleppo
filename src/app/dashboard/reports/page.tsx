@@ -14,7 +14,7 @@ import { ReportsSection } from "@/components/reports-section";
 import { ReportsFilterForm } from "@/components/reports-filter-form";
 import { ReportsPageChartsSlot } from "@/components/reports-page-charts-slot";
 import { SuperAdminChartsLoader } from "@/components/super-admin-charts-loader";
-import { DAILY_FIELDS, MONTHS_AR } from "@/lib/constants";
+import { DAILY_FIELDS, MONTHS_AR, getDailyFieldSections } from "@/lib/constants";
 import {
   aggregateDailyEntriesByMonthForCenter,
   type OwnerMonthlyAggregatedRow,
@@ -601,13 +601,41 @@ export default async function ReportsPage({
                 <table className="min-w-[1800px] text-right text-sm">
                   <thead className="bg-slate-100">
                     <tr>
-                      <th className="border border-slate-200 px-2 py-2">الشهر</th>
-                      <th className="border border-slate-200 px-2 py-2">عدد المراجعين</th>
-                      {DAILY_FIELDS.map((field) => (
-                        <th key={field.key} className="border border-slate-200 px-2 py-2">
-                          {field.label}
-                        </th>
-                      ))}
+                      <th rowSpan={2} className="border border-slate-200 px-2 py-2 align-middle">
+                        الشهر
+                      </th>
+                      {getDailyFieldSections().map((section, index) =>
+                        section.title ? (
+                          <th
+                            key={`group-${index}`}
+                            colSpan={section.fields.length}
+                            className="border border-slate-200 bg-slate-50 px-2 py-2 text-center"
+                          >
+                            {section.title}
+                          </th>
+                        ) : (
+                          section.fields.map((field) => (
+                            <th
+                              key={`group-empty-${field.key}`}
+                              rowSpan={2}
+                              className="border border-slate-200 px-2 py-2 align-middle"
+                            >
+                              {field.label}
+                            </th>
+                          ))
+                        ),
+                      )}
+                    </tr>
+                    <tr>
+                      {getDailyFieldSections()
+                        .filter((section) => section.title)
+                        .flatMap((section) =>
+                          section.fields.map((field) => (
+                            <th key={field.key} className="border border-slate-200 px-2 py-2">
+                              {field.label}
+                            </th>
+                          )),
+                        )}
                     </tr>
                   </thead>
                   <tbody>
@@ -618,9 +646,6 @@ export default async function ReportsPage({
                       return (
                         <tr key={month}>
                           <td className="border border-slate-200 px-2 py-2 font-semibold">{monthName}</td>
-                          <td className="border border-slate-200 px-2 py-2 font-semibold tabular-nums">
-                            {row?.reviewers_total ?? 0}
-                          </td>
                           {DAILY_FIELDS.map((field) => (
                             <td
                               key={`${month}_${field.key}`}

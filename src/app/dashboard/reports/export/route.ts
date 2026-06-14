@@ -120,7 +120,7 @@ export async function GET(request: Request) {
     }
 
     const monthMap = aggregateDailyEntriesByMonthForCenter(dailyRows ?? []);
-    const header = ["الشهر", "عدد المراجعين", ...DAILY_FIELDS.map((f) => f.label)];
+    const header = ["الشهر", ...DAILY_FIELDS.map((f) => f.label)];
     const lines = [header.map(csvEscape).join(",")];
 
     for (let i = 0; i < 12; i++) {
@@ -129,7 +129,6 @@ export async function GET(request: Request) {
       const metrics = row?.metrics ?? {};
       const cells = [
         MONTHS_AR[i],
-        row?.reviewers_total ?? 0,
         ...DAILY_FIELDS.map((f) => Number(metrics[f.key]) || 0),
       ];
       lines.push(cells.map(csvEscape).join(","));

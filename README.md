@@ -29,6 +29,9 @@ cp .env.example .env.local
 1. `supabase/schema.sql`
 2. `supabase/owner_forms.sql`
 3. `supabase/policies.sql`
+4. `supabase/chat.sql`
+5. `supabase/chat_policies.sql`
+6. `supabase/chat_groups_upgrade.sql` (إذا كانت الدردشة مفعّلة مسبقاً)
 
 ## 3) إنشاء أول حساب Super Admin
 أنشئ مستخدمًا من صفحة Authentication في Supabase ثم أضف له سجلًا في جدول `profiles`:

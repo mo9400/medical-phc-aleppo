@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DAILY_FIELDS } from "@/lib/constants";
+import { getDailyFieldSections } from "@/lib/constants";
 
 type MonitorEntry = {
   id: string;
@@ -18,12 +18,7 @@ type Props = {
   entries: MonitorEntry[];
 };
 
-const GROUPS = [
-  { key: "chronic", title: "الأمراض المزمنة" },
-  { key: "nutrition", title: "التغذية" },
-  { key: "therapeutic", title: "الرعاية العلاجية" },
-  { key: "reproductive", title: "الصحة الإنجابية" },
-] as const;
+const GROUPS = getDailyFieldSections().filter((section) => section.title || section.fields.length > 0);
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat("ar-EG").format(value);
@@ -182,28 +177,24 @@ export default function SuperAdminDailyMonitor({ entries }: Props) {
                 </div>
               </div>
 
-              {GROUPS.map((group) => {
-                const groupFields = DAILY_FIELDS.filter((field) =>
-                  field.key.startsWith(`${group.key}_`),
-                );
+              {GROUPS.map((group, index) => {
+                if (!group.title && group.fields.length === 0) return null;
 
                 return (
                   <section
-                    key={group.key}
+                    key={`${group.title || "section"}-${index}`}
                     className="rounded-xl border border-slate-200 p-4"
                   >
-                    <h4 className="mb-3 text-sm font-bold text-slate-800">
-                      {group.title}
-                    </h4>
+                    {group.title ? (
+                      <h4 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h4>
+                    ) : null}
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {groupFields.map((field) => (
+                      {group.fields.map((field) => (
                         <div
                           key={field.key}
                           className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"
                         >
-                          <span className="text-xs text-slate-600">
-                            {field.label}
-                          </span>
+                          <span className="text-xs text-slate-600">{field.label}</span>
                           <span className="text-sm font-semibold text-slate-800">
                             {formatNumber(Number(selectedEntry.data[field.key] ?? 0))}
                           </span>

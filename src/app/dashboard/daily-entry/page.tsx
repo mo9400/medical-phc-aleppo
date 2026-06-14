@@ -1,6 +1,6 @@
 import { SpeechSubmitButton } from "@/components/speech-submit-button";
 import { Suspense } from "react";
-import { DAILY_FIELDS, MONTHS_AR } from "@/lib/constants";
+import { getDailyFieldSections, MONTHS_AR } from "@/lib/constants";
 import { requireAuth } from "@/lib/auth";
 import { importDailyEntryCsv, saveDailyEntry } from "@/app/dashboard/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -90,6 +90,7 @@ export default async function DailyEntryPage({
   const existingData = (latestCenterEntryForDate?.data ?? {}) as Record<string, number>;
   const formMonth = latestCenterEntryForDate?.month ?? selectedMonth;
   const formYear = latestCenterEntryForDate?.year ?? selectedYear;
+  const fieldSections = getDailyFieldSections();
 
   return (
     <div className="space-y-6">
@@ -237,20 +238,30 @@ export default async function DailyEntryPage({
               />
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {DAILY_FIELDS.map((field) => (
-                <label key={field.key} className="rounded-xl border border-slate-200 p-3">
-                  <span className="mb-2 block text-sm font-medium text-slate-700">{field.label}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    name={`field_${field.key}`}
-                    defaultValue={Number(existingData[field.key]) || 0}
-                    className="field-input"
-                  />
-                </label>
-              ))}
-            </div>
+            {fieldSections.map((section, index) => (
+              <section
+                key={`${section.title || "section"}-${index}`}
+                className="space-y-3 rounded-xl border border-slate-200 p-4"
+              >
+                {section.title ? (
+                  <h3 className="text-sm font-bold text-slate-800">{section.title}</h3>
+                ) : null}
+                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {section.fields.map((field) => (
+                    <label key={field.key} className="rounded-xl border border-slate-200 p-3">
+                      <span className="mb-2 block text-sm font-medium text-slate-700">{field.label}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        name={`field_${field.key}`}
+                        defaultValue={Number(existingData[field.key]) || 0}
+                        className="field-input"
+                      />
+                    </label>
+                  ))}
+                </div>
+              </section>
+            ))}
 
             <button type="submit" className="btn-primary">
               حفظ البيانات اليومية

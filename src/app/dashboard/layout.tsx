@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { SignOutForm } from "@/components/sign-out-form";
 import { SuperAdminWelcomeSpeech } from "@/components/super-admin-welcome-speech";
+import { MessagesNavBadge } from "@/components/chat/messages-nav-badge";
 import { ROLE_LABELS_AR } from "@/lib/constants";
 
 export default async function DashboardLayout({
@@ -23,6 +24,11 @@ export default async function DashboardLayout({
     {
       href: "/dashboard/reports",
       label: profile.role === "center_manager" ? "تقارير العيادات" : "التقارير",
+    },
+    {
+      href: "/dashboard/messages",
+      label: "الرسائل",
+      badge: <MessagesNavBadge />,
     },
   ];
 

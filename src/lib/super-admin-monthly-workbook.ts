@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { DAILY_FIELDS, MONTHS_AR } from "@/lib/constants";
+import { DAILY_EXPORT_GROUPS, DAILY_FIELDS, MONTHS_AR } from "@/lib/constants";
 
 const INVALID_SHEET_CHARS = /[[\]*?:/\\]/g;
 
@@ -90,7 +90,7 @@ export async function buildSuperAdminMonthlyWorkbook(year: number): Promise<Buff
   for (const center of centersList) {
     const sheetName = allocateSheetName(center.name, usedSheetNames);
     const ws = workbook.addWorksheet(sheetName, {
-      views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }],
+      views: [{ rightToLeft: true, state: "frozen", ySplit: 4 }],
     });
 
     ws.mergeCells(1, 1, 1, headerLabels.length);
@@ -103,14 +103,49 @@ export async function buildSuperAdminMonthlyWorkbook(year: number): Promise<Buff
     ws.getCell(2, 1).font = { size: 11, color: { argb: "FF475569" } };
     ws.getCell(2, 1).alignment = { horizontal: "right" };
 
-    const headerRow = ws.addRow(headerLabels);
-    headerRow.font = { bold: true };
-    headerRow.fill = {
+    const groupRowNum = 3;
+    const headerRowNum = 4;
+    const groupRow = ws.getRow(groupRowNum);
+    groupRow.height = 28;
+    groupRow.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FFE2E8F0" },
+      fgColor: { argb: "FFF1F5F9" },
     };
-    headerRow.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+
+    const monthGroupCell = ws.getCell(groupRowNum, 1);
+    monthGroupCell.value = "الشهر";
+    monthGroupCell.font = { bold: true };
+    monthGroupCell.alignment = { horizontal: "center", vertical: "middle" };
+
+    let groupCol = 2;
+    for (const group of DAILY_EXPORT_GROUPS) {
+      if (group.title) {
+        const startCol = groupCol;
+        const endCol = groupCol + group.count - 1;
+        if (endCol > startCol) {
+          ws.mergeCells(groupRowNum, startCol, groupRowNum, endCol);
+        }
+        const cell = ws.getCell(groupRowNum, startCol);
+        cell.value = group.title;
+        cell.font = { bold: true };
+        cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      }
+      groupCol += group.count;
+    }
+
+    const headerRow = ws.getRow(headerRowNum);
+    headerLabels.forEach((label, index) => {
+      const cell = headerRow.getCell(index + 1);
+      cell.value = label;
+      cell.font = { bold: true };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFE2E8F0" },
+      };
+      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+    });
     headerRow.height = 36;
 
     const monthMap =
